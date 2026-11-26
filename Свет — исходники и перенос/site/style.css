@@ -1,0 +1,20 @@
+:root{color-scheme:light;--ink:#281d20;--paper:#fff9f5;--line:#dfcfc7;--berry:#883243}
+*{box-sizing:border-box}
+body{margin:0;background:#f7eae4;color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:660px;margin:auto;padding:16px 14px 48px}
+header{position:relative;isolation:isolate;overflow:hidden;min-height:230px;border-radius:26px;background:linear-gradient(125deg,#ffdcd6,#ffae88 73%,#f9bf73);padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between}
+header:after{content:'';position:absolute;right:-24px;bottom:-28px;width:38%;height:90%;background:#38292b url('/camera.jpg') center 53%/cover;border:6px solid #fff2e9;border-radius:10px;transform:rotate(9deg);box-shadow:-8px 8px 0 #b65567;z-index:-1}
+header small{font-size:.8rem;font-weight:720;letter-spacing:.15em}header h1{font:550 clamp(2.4rem,9vw,4.2rem)/.98 Georgia,serif;letter-spacing:-.045em;margin:24px 0 12px;max-width:66%}
+header p{font-size:.875rem;max-width:63%}p{margin:8px 0}
+section,details,.result{background:var(--paper);border:1px solid var(--line);border-radius:22px;margin:14px 0;padding:22px}
+h2,summary{font:600 1.38rem/1.3 Georgia,serif;margin:0 0 15px}summary{cursor:pointer;margin:0}
+label{display:block;margin:15px 0 6px;font-weight:620}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{min-width:0;width:100%;border:1px solid #bdada7;border-radius:11px;padding:12px;background:white}
+#times{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-top:12px}
+button{cursor:pointer;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px}
+button[aria-pressed=true],#book{background:var(--berry);color:white;border-color:var(--berry)}
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #763754;outline-offset:2px}
+#book{width:100%;font-weight:660;padding:15px;margin-top:6px}button:disabled{opacity:.58;cursor:default}
+.muted{color:#6b5959}#status{white-space:pre-line}#status:empty,[hidden]{display:none!important}textarea{resize:vertical}
+#total{font-weight:620}.openbot{display:inline-block;color:var(--berry);font-weight:650}

@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Свет · Запись в студию</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="/style.css"></head><body><main><header><small>СВЕТ / ФОТОСТУДИЯ</small><h1>Запись на съёмку</h1><p>Тестовая запись · Москва, МСК</p></header>
+<p id="status" class="result" role="status">Открываем расписание…</p>
+<a class="openbot" id="openbot" hidden href="https://t.me/photostudioreservingbot">Открыть в Telegram</a><form id="form" hidden><section><h2>Зал и время</h2><label for="room">Зал и цена за час</label><select id="room"></select><label for="hours">Длительность</label><select id="hours"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option></select><label for="day">Дата</label><input type="date" id="day" required><p id="hint" class="muted" aria-live="polite"></p><div id="times" aria-label="Свободное время"></div></section>
+<details><summary>Подготовка зала</summary><p class="muted">Заполните по желанию.</p><label for="guests">Сколько будет человек?</label><input id="guests" type="number" min="1" max="30"><label for="backdrop">Фон</label><select id="backdrop"><option value="">По умолчанию</option><option>Белый</option><option>Серый</option><option>Чёрный</option></select><label for="props">Какой реквизит подготовить?</label><textarea id="props" maxlength="250" rows="2"></textarea></details>
+<section><p id="total"></p><button id="book" disabled>Подтвердить тестовую бронь</button></section></form><button id="again" hidden>Записаться ещё</button></main>
+<script>
+const el=id=>document.getElementById(id), tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();
+const status=el('status'),form=el('form'),book=el('book');
+let selected=null,prices={},generation=0,submitting=false;
+const value=id=>el(id).value;
+const selection=()=>({room:value('room'),day:value('day'),hours:Number(value('hours'))});
+async function api(path,body){
+ const res=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Data':tg?.initData||''},body:JSON.stringify(body)});
+ const data=await res.json();
+ if(!res.ok)throw new Error(data.error||'Сервис временно недоступен.');return data;
+}
+async function refresh(){
+ const version=++generation;selected=null;book.disabled=true;el('times').replaceChildren();
+ const s=selection();el('total').textContent='Стоимость съёмки · '+(prices[s.room]*s.hours).toLocaleString('ru-RU')+' ₽';
+ if(!el('day').validity.valid){el('hint').textContent='Выберите дату в пределах ближайших 30 дней.';return;}
+ el('hint').textContent='Проверяем свободное время…';
+ try{const {slots}=await api('slots',s);if(version!==generation)return;
+ el('hint').textContent=slots.length?'Начало съёмки':'На эту дату свободных окон нет. Выберите другой день или зал.';
+ for(const h of slots){const b=document.createElement('button');b.type='button';b.textContent=h+':00';b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{for(const other of el('times').children)other.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');selected=h;book.disabled=false;};el('times').append(b);}
+ }catch(e){if(version===generation)el('hint').textContent=e.message;}
+}
+async function init(){if(!tg?.initData){location.replace('/studio.html');return;}try{
+ const data=await api('menu',{});prices=data.rooms;
+ for(const [room,price] of Object.entries(prices))el('room').add(new Option(room+' · '+price+' ₽',room));
+ const day=el('day');day.min=data.days[0];day.max=data.days.at(-1);day.value=day.min;status.textContent='';form.hidden=false;await refresh();
+ }catch(e){status.textContent=e.message;}}
+for(const id of ['room','day','hours'])el(id).onchange=refresh;
+form.onsubmit=async e=>{e.preventDefault();if(submitting||selected===null)return;
+ const payload={...selection(),start:selected,guests:value('guests'),backdrop:value('backdrop'),props:value('props')};
+ submitting=true;form.inert=true;book.disabled=true;
+ try{const result=await api('book',payload);form.hidden=true;el('again').hidden=false;
+ status.textContent='Тестовая бронь №'+result.id+' подтверждена.\n'+payload.room+' · '+payload.day.split('-').reverse().join('.')+' · '+payload.start+':00–'+(payload.start+payload.hours)+':00 МСК';}
+ catch(err){status.textContent=err.message;await refresh();}
+ finally{submitting=false;form.inert=false;window.scrollTo(0,0);}};
+el('again').onclick=()=>{form.reset();el('day').value=el('day').min;el('again').hidden=true;status.textContent='';form.hidden=false;refresh();};
+init();
+</script></body></html>
